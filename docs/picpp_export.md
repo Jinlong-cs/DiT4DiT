@@ -10,6 +10,11 @@ The picpp deployment contract is fixed:
 - Action DiT outputs an 8-step, 8-dimensional normalized action chunk
 - the action loop is exported as one fixed 10-step ONNX graph
 
+The official released LIBERO config uses `num_inference_timesteps: 4`.
+This exporter intentionally overrides it to a fixed 10-step action loop for the
+picpp runtime contract. Compare TensorRT parity against this exported 10-step
+PyTorch reference, not against the original 4-step config.
+
 Run from the repository root after installing the DiT4DiT environment and downloading
 Cosmos-Predict2.5-2B:
 
@@ -17,6 +22,16 @@ Cosmos-Predict2.5-2B:
 python export/picpp_export_libero.py \
   --checkpoint /path/to/dit4dit_libero/checkpoints/pytorch_model.pt \
   --output-dir /tmp/dit4dit_libero_picpp
+```
+
+For LIBERO evaluation, pass one task prompt per line so the exporter writes all
+prompt caches needed by the picpp runner:
+
+```bash
+python export/picpp_export_libero.py \
+  --checkpoint /path/to/dit4dit_libero/checkpoints/pytorch_model.pt \
+  --output-dir /tmp/dit4dit_libero_picpp \
+  --prompt-file /path/to/libero_prompts.txt
 ```
 
 The checkpoint run directory must contain the official `config.yaml` and
